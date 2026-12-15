@@ -1,6 +1,6 @@
-const CACHE_NAME = "toy-chest-arcade-v3";
+const CACHE_NAME = "toy-chest-arcade-v4";
 const ASSETS = [
-  "./index.html",
+  "./",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -31,14 +31,22 @@ self.addEventListener("activate", (event) => {
 // bump CACHE_NAME above so the new file gets fetched and cached.
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        if (response.ok && response.type === "basic") {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
         return response;
-      }).catch(() => cached);
+      }).catch(() => {
+        if (event.request.mode === "navigate") {
+          return caches.match("./");
+        }
+        return Response.error();
+      });
     })
   );
 });

@@ -1,7 +1,7 @@
 {
   "name": "Toy Chest Arcade",
   "short_name": "Toy Chest",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
