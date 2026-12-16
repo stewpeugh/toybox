@@ -6,7 +6,7 @@ A toddler-friendly browser arcade — self-contained, works offline, installable
 ```
 index.html              the whole arcade (all 3 games are inline, no external deps)
 manifest.json           PWA metadata (name, icons, standalone display)
-service-worker.js       caches everything for offline play (precaches "./")
+service-worker.js       cache-first offline caching of "./", manifest and icons for offline play (precaches "./")
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
@@ -17,6 +17,24 @@ icons/
 .well-known/
   assetlinks.json       placeholder — fill in real values after packaging with PWABuilder
 ```
+
+## Architecture
+`index.html` has two layers:
+1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardTotoro`) and `#gameView` containing one `<iframe id="gameFrame">`.
+2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `totoro`, near the bottom of the file). Each is a complete standalone HTML document:
+   - `pip` — "Pip and the Stars" (platformer, collect stars, switchable character)
+   - `kpop` — "Rooftop Hunters" (platformer, collect notes, switchable character)
+   - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
+
+`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]`; `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
+
+Each game follows one pattern: `<canvas>` loop (`update()` + `draw()` via `requestAnimationFrame`), touch buttons (`#bLeft`/`#bRight`/`#bJump`) plus keyboard via a `bind(el, key)` helper, a character picker (`#pick`/`#cards`), a win `#banner`, and Web Audio beeps (`blip()`/`tone()`). No external assets are loaded. To edit a game, find its block in `GAME_SRC` (search e.g. `kpop:`).
+
+## Testing changes
+No build, lint, or test suite. Serve the directory (`python3 -m http.server`; service workers need `http(s)://`, not `file://`), exercise the launcher and each game, and check DevTools → Application for service worker registration and offline reload.
+
+## Agents
+See [`AGENTS.md`](AGENTS.md).
 
 ## Hosting
 Hosted on **Cloudflare Workers with Static Assets** via **Workers Builds** (GitHub-connected, free tier).
