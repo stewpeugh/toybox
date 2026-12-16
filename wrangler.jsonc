@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-15",
   "assets": {
     "directory": "."
-  }
+  },
+  // Required by `wrangler preview` (Workers Builds non-production branch builds); can stay empty.
+  "previews": {}
 }

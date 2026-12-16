@@ -5,3 +5,5 @@ wrangler.jsonc
 .github
 .gitignore
 .assetsignore
+AGENTS.md
+GEMINI.md
