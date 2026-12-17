@@ -41,7 +41,8 @@ Hosted on **Cloudflare Workers with Static Assets** via **Workers Builds** (GitH
 - `wrangler.jsonc` serves the repository root (`"directory": "."`).
 - `.assetsignore` excludes repo docs and config while keeping `.well-known/assetlinks.json` public.
 - `_headers` sets security headers and `Cache-Control: no-cache` for `/service-worker.js` and `/.well-known/assetlinks.json`.
-- Pushes to `main` deploy automatically to `https://toybox.<your-subdomain>.workers.dev` (or a configured custom domain).
+- Pushes to `main` deploy automatically to `https://toybox.stewpeugh.com/` (or a configured custom domain).
+- **Visibility:** `toybox.stewpeugh.com` is intentionally kept separate and unlisted from `stewpeugh.com` (no cross-links from the pro site; add `<meta name="robots" content="noindex, nofollow">` if stricter de-indexing is ever needed). Keep it publicly reachable (no login gate) so PWABuilder and `/.well-known/assetlinks.json` continue to work.
 
 ## Turning it into an installed Fire tablet app
 1. Confirm the deployed Workers URL loads and the service worker registers (DevTools → Application tab).
