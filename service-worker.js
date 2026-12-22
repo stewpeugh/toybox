@@ -1,10 +1,11 @@
-const CACHE_NAME = "toy-chest-arcade-v4";
+const CACHE_NAME = "toy-chest-arcade-v5";
 const ASSETS = [
   "./",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./icons/icon-maskable-512.png",
+  "./audio/mermaid-bgm.mp3"
 ];
 
 self.addEventListener("install", (event) => {

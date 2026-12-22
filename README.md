@@ -4,12 +4,14 @@ A toddler-friendly browser arcade — self-contained, works offline, installable
 
 ## Structure
 ```
-index.html              the whole arcade (all 3 games are inline, no external deps)
+index.html              the whole arcade (all 4 games are inline, no external deps)
 manifest.json           PWA metadata (name, icons, standalone display)
-service-worker.js       cache-first offline caching of "./", manifest and icons for offline play (precaches "./")
+service-worker.js       cache-first offline caching of "./", manifest, icons, and audio for offline play (precaches "./")
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
+audio/
+  mermaid-bgm.mp3       background music for Mermaid Lagoon Leap
 icons/
   icon-192.png
   icon-512.png
@@ -20,11 +22,12 @@ icons/
 
 ## Architecture
 `index.html` has two layers:
-1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardTotoro`) and `#gameView` containing one `<iframe id="gameFrame">`.
-2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `totoro`, near the bottom of the file). Each is a complete standalone HTML document:
+1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardTotoro`, `#cardMermaid`) and `#gameView` containing one `<iframe id="gameFrame">`.
+2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `totoro`, `mermaid`, near the bottom of the file). Each is a complete standalone HTML document:
    - `pip` — "Pip and the Stars" (platformer, collect stars, switchable character)
    - `kpop` — "Rooftop Hunters" (platformer, collect notes, switchable character)
    - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
+   - `mermaid` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
 
 `playGame(key)` sets `frame.srcdoc = GAME_SRC[key]`; `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
 
