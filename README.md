@@ -13,6 +13,7 @@ _headers                security and cache headers for Cloudflare Workers
 assets/kpop2/           illustrated WebP sprites, backgrounds, and launcher cover for Rooftop Hunters Dash
 assets/mermaid/         illustrated WebP sprites, backgrounds, and launcher cover for Mermaid Lagoon Leap
 audio/
+  kpop-bgm.mp3          background music for Rooftop Hunters Dash
   mermaid-bgm.mp3       background music for Mermaid Lagoon Leap
 icons/
   icon-192.png
