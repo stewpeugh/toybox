@@ -4,12 +4,13 @@ A toddler-friendly browser arcade — self-contained, works offline, installable
 
 ## Structure
 ```
-index.html              the whole arcade (all 4 games are inline, no external deps)
+index.html              the whole arcade (all 5 games are inline, no external deps)
 manifest.json           PWA metadata (name, icons, standalone display)
 service-worker.js       cache-first offline caching of "./", manifest, icons, and audio for offline play (precaches "./")
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
+assets/kpop2/           illustrated WebP sprites, backgrounds, and launcher cover for Rooftop Hunters Dash
 assets/mermaid/         illustrated WebP sprites, backgrounds, and launcher cover for Mermaid Lagoon Leap
 audio/
   mermaid-bgm.mp3       background music for Mermaid Lagoon Leap
@@ -23,10 +24,11 @@ icons/
 
 ## Architecture
 `index.html` has two layers:
-1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardTotoro`, `#cardMermaid`) and `#gameView` containing one `<iframe id="gameFrame">`.
-2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `totoro`, `mermaid`, near the bottom of the file). Each is a complete standalone HTML document:
+1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardKpop2`, `#cardTotoro`, `#cardMermaid`) and `#gameView` containing one `<iframe id="gameFrame">`.
+2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `kpop2`, `totoro`, `mermaid`, near the bottom of the file). Each is a complete standalone HTML document:
    - `pip` — "Pip and the Stars" (platformer, collect stars, switchable character)
    - `kpop` — "Rooftop Hunters" (platformer, collect notes, switchable character)
+   - `kpop2` — "Rooftop Hunters Dash" (auto-run side-scroller with illustrated Seoul rooftops, double-jump, and Sparkle Blast)
    - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
    - `mermaid` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
 

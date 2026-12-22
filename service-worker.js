@@ -1,4 +1,4 @@
-const CACHE_NAME = "toy-chest-arcade-v6";
+const CACHE_NAME = "toy-chest-arcade-v7";
 const ASSETS = [
   "./",
   "./manifest.json",
@@ -14,7 +14,16 @@ const ASSETS = [
   "./assets/mermaid/starfish.webp",
   "./assets/mermaid/bg-sunny.webp",
   "./assets/mermaid/bg-sunset.webp",
-  "./assets/mermaid/bg-starlight.webp"
+  "./assets/mermaid/bg-starlight.webp",
+  "./assets/kpop2/card-cover.webp",
+  "./assets/kpop2/rumi.webp",
+  "./assets/kpop2/mira.webp",
+  "./assets/kpop2/zoey.webp",
+  "./assets/kpop2/demon.webp",
+  "./assets/kpop2/note.webp",
+  "./assets/kpop2/bg-hanok.webp",
+  "./assets/kpop2/bg-neon.webp",
+  "./assets/kpop2/bg-honmoon.webp"
 ];
 
 self.addEventListener("install", (event) => {
