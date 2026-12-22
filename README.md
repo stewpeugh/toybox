@@ -10,6 +10,7 @@ service-worker.js       cache-first offline caching of "./", manifest, icons, an
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
+assets/mermaid/         illustrated WebP sprites, backgrounds, and launcher cover for Mermaid Lagoon Leap
 audio/
   mermaid-bgm.mp3       background music for Mermaid Lagoon Leap
 icons/

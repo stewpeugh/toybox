@@ -84,7 +84,7 @@
   #cardKpop{background:linear-gradient(180deg,#B15CFF,#8A3BC9);}
   #cardTotoro .icon{background:linear-gradient(160deg,#CCDFD9,#A9C8C6);}
   #cardTotoro{background:linear-gradient(180deg,#7FAE79,#5B8F5A);}
-  #cardMermaid .icon{background:linear-gradient(160deg,#7DD3FC,#0284C7);}
+  #cardMermaid .icon{background:linear-gradient(160deg,#7DD3FC,#0284C7);overflow:hidden;padding:0;}
   #cardMermaid{background:linear-gradient(180deg,#2DD4BF,#0D9488);}
 
   /* ---------- game view ---------- */
@@ -130,7 +130,7 @@
       <small>Climb the tree &middot; gather acorns</small>
     </button>
     <button class="gameCard" id="cardMermaid" aria-label="Play Mermaid Lagoon Leap">
-      <div class="icon">🧜‍♀️</div>
+      <div class="icon"><img src="assets/mermaid/card-cover.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
       <b>Mermaid Lagoon Leap</b>
       <small>Leap the waves &middot; ride with sea friends</small>
     </button>
@@ -2848,6 +2848,67 @@ loop();
     }
   } catch (e) {}
 
+  /* ==================== ILLUSTRATED WEBP ASSETS ==================== */
+  function resolveAsset(rel) {
+    try {
+      if (window.parent && window.parent.location && window.parent.location.href && window.parent.location.href.indexOf('http') === 0) {
+        return new URL(rel, window.parent.location.href).href;
+      }
+    } catch (e) {}
+    return rel;
+  }
+  var ART = {};
+  (function preloadArt() {
+    var files = {
+      coral: 'assets/mermaid/coral-dolphin.webp',
+      marina: 'assets/mermaid/marina-narwhal.webp',
+      sunny: 'assets/mermaid/sunny-turtle.webp',
+      puffer: 'assets/mermaid/pufferfish.webp',
+      starfish: 'assets/mermaid/starfish.webp',
+      bgSunny: 'assets/mermaid/bg-sunny.webp',
+      bgSunset: 'assets/mermaid/bg-sunset.webp',
+      bgStarlight: 'assets/mermaid/bg-starlight.webp'
+    };
+    for (var k in files) {
+      var img = new Image();
+      img.decoding = 'async';
+      img.src = resolveAsset(files[k]);
+      ART[k] = img;
+    }
+  })();
+  function artReady(key) {
+    var img = ART[key];
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+  function drawMirroredBg(img, alpha, scrollX) {
+    if (!img || alpha <= 0.005) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    // Scale image so its horizon (~46% height) aligns naturally with waterY (~45% height) and covers full viewport
+    var scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * 1.04;
+    var dw = img.naturalWidth * scale;
+    var dh = img.naturalHeight * scale;
+    var dy = waterY - dh * 0.46;
+    if (dy > 0) dy = 0;
+    if (dy + dh < H) dy = H - dh;
+    var period = dw * 2;
+    var ox = -((scrollX % period) + period) % period;
+    // Draw mirrored tiles for completely seamless horizontal scrolling
+    for (var tx = ox - dw; tx < W + dw; tx += dw) {
+      var tileIdx = Math.round((tx - ox) / dw);
+      if (Math.abs(tileIdx) % 2 === 1) {
+        ctx.save();
+        ctx.translate(tx + dw, dy);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, dw + 1, dh);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, tx, dy, dw + 1, dh);
+      }
+    }
+    ctx.restore();
+  }
+
   var audioCtx = null;
   var masterGain = null;
   var bgmGain = null;
@@ -3129,6 +3190,12 @@ loop();
 
   /* ==================== SPRITE RENDERING (RICH CANVAS 2D VECTOR ART) ==================== */
   function drawStarfishShape(ctx, r, fill, stroke, dotCol) {
+    var sp = artReady('starfish');
+    if (sp && r >= 14) {
+      var sz = r * 2.55;
+      ctx.drawImage(sp, -sz * 0.5, -sz * 0.5, sz, sz);
+      return;
+    }
     ctx.beginPath();
     var spikes = 5;
     for (var i = 0; i < spikes * 2; i++) {
@@ -3792,6 +3859,20 @@ loop();
   }
 
   function drawMermaidAndMount(ctx, m, t, isBlink) {
+    var sp = artReady(m.id);
+    if (sp) {
+      ctx.save();
+      var bob = Math.sin(t * 5.2) * 2.5;
+      var sx = 1 + Math.sin(t * 6.0) * 0.024;
+      var sy = 1 - Math.sin(t * 6.0) * 0.024;
+      ctx.translate(0, bob - 6);
+      ctx.scale(sx, sy);
+      var drawW = 148;
+      var drawH = drawW * (sp.naturalHeight / sp.naturalWidth);
+      ctx.drawImage(sp, -drawW * 0.5, -drawH * 0.52, drawW, drawH);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     // Draw mount first
     if (m.mount === 'dolphin') drawDolphin(ctx, t);
@@ -3809,11 +3890,26 @@ loop();
   }
 
   function drawPufferfish(ctx, p, t) {
-    var puffScale = 1 + p.puff * 0.42;
+    var puffScale = 1 + p.puff * 0.45;
     var r = 24 * puffScale;
     ctx.save();
     ctx.translate(p.x, p.y);
-    ctx.rotate(Math.sin(t * 3 + p.phase) * 0.08 + p.puff * Math.sin(t * 24) * 0.12);
+    ctx.rotate(Math.sin(t * 3 + p.phase) * 0.08 + p.puff * Math.sin(t * 24) * 0.14);
+    var sp = artReady('puffer');
+    if (sp) {
+      var pw = 76 * puffScale;
+      var ph = pw * (sp.naturalHeight / sp.naturalWidth);
+      if (p.puff > 0.05) {
+        var gl = ctx.createRadialGradient(0, 0, pw * 0.15, 0, 0, pw * 0.65);
+        gl.addColorStop(0, 'rgba(255, 130, 175, ' + (0.45 * p.puff).toFixed(2) + ')');
+        gl.addColorStop(1, 'rgba(255, 130, 175, 0)');
+        ctx.fillStyle = gl;
+        ctx.beginPath(); ctx.arc(0, 0, pw * 0.65, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.drawImage(sp, -pw * 0.5, -ph * 0.5, pw, ph);
+      ctx.restore();
+      return;
+    }
 
     // Cute soft spikes around circumference
     var spikeCount = 12;
@@ -5051,8 +5147,20 @@ loop();
 
     var prog = clamp(worldX / COURSE_LEN, 0, 1);
 
-    drawSkyAndZones(prog);
-    drawUnderwaterBackdrop(prog);
+    var bg1 = artReady('bgSunny');
+    var bg2 = artReady('bgSunset');
+    var bg3 = artReady('bgStarlight');
+    if (bg1) {
+      var scrollPx = worldX * 0.16;
+      var a2 = bg2 ? clamp((prog - 0.25) / 0.20, 0, 1) : 0;
+      var a3 = bg3 ? clamp((prog - 0.62) / 0.20, 0, 1) : 0;
+      drawMirroredBg(bg1, 1 - a2 * 0.95, scrollPx);
+      if (a2 > 0.01 && a3 < 0.99) drawMirroredBg(bg2, a2 * (1 - a3), scrollPx);
+      if (a3 > 0.01) drawMirroredBg(bg3, a3, scrollPx);
+    } else {
+      drawSkyAndZones(prog);
+      drawUnderwaterBackdrop(prog);
+    }
     drawFestivalGate();
 
     // Rainbow / bubble trail behind player
