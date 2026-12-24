@@ -36,7 +36,7 @@ icons/
    - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
    - `mermaid` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
 
-`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]`; `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
+`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]` (injecting `window.__TOYBOX_CLASSIC__ = true` when the launcher's top **Illustrated / Classic (v1)** pill — persisted in `localStorage` as `toybox_art_mode` — is set to Classic for `pip`, `kpop`, or `totoro` so they render their original procedural canvas graphics with zero duplicated game code); `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
 
 Each game follows one pattern: `<canvas>` loop (`update()` + `draw()` via `requestAnimationFrame`), touch buttons (`#bLeft`/`#bRight`/`#bJump`) plus keyboard via a `bind(el, key)` helper, a character picker (`#pick`/`#cards`), a win `#banner`, and Web Audio beeps (`blip()`/`tone()`). No external assets are loaded. To edit a game, find its block in `GAME_SRC` (search e.g. `kpop:`).
 

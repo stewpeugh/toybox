@@ -35,35 +35,52 @@
       radial-gradient(90% 60% at 15% 8%, rgba(255,196,77,.35) 0%, transparent 60%),
       radial-gradient(80% 55% at 88% 92%, rgba(95,191,159,.30) 0%, transparent 60%),
       linear-gradient(160deg, #6C4590 0%, #4A2F63 55%, #382450 100%);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:clamp(10px,3vh,26px);
-    padding:max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;justify-content:safe center;
+    gap:clamp(8px,2vh,16px);
+    padding:max(14px, env(safe-area-inset-top)) 18px max(14px, env(safe-area-inset-bottom));
     height:100%;height:100dvh;overflow-y:auto;
   }
   #launcher.hide{display:none;}
   #launcher h1{
-    font-size:clamp(24px,6.4vw,42px);
+    font-size:clamp(24px,5.6vw,40px);
     font-weight:800;color:var(--paper);
     text-shadow:0 4px 0 rgba(0,0,0,.28);
     text-align:center;letter-spacing:.01em;
   }
   #launcher .sub{
-    margin-top:-10px;
+    margin-top:-6px;
     font-size:clamp(12px,3.2vw,16px);
     color:rgba(255,247,234,.75);font-weight:700;text-align:center;
   }
+  #artToggle{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:4px;border-radius:999px;
+    background:rgba(255,255,255,.12);
+    border:2px solid rgba(255,255,255,.22);
+    margin-top:-2px;
+  }
+  .artOpt{
+    border:0;border-radius:999px;
+    padding:6px 14px;
+    background:transparent;color:rgba(255,247,234,.88);
+    font-family:inherit;font-weight:800;font-size:clamp(11px,2.8vw,13px);
+    cursor:pointer;white-space:nowrap;
+    transition:background .12s, color .12s;
+  }
+  .artOpt.active{background:var(--paper);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.22);}
+  .artOpt:focus-visible{outline:3px solid #fff;outline-offset:2px;}
   #gameGrid{
-    display:flex;flex-wrap:wrap;gap:clamp(12px,3vw,24px);
+    display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,18px);
     justify-content:center;max-width:920px;width:100%;
   }
   .gameCard{
-    width:clamp(150px,27vw,240px);
+    width:clamp(150px,26vw,232px);
     border:5px solid var(--ink);
-    border-radius:26px;
-    padding:clamp(10px,2vh,18px) clamp(10px,2vw,16px) clamp(14px,2.4vh,20px);
-    display:flex;flex-direction:column;align-items:center;gap:8px;
+    border-radius:24px;
+    padding:clamp(8px,1.4vh,12px) clamp(10px,1.8vw,14px) clamp(10px,1.6vh,14px);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
     cursor:pointer;font-family:inherit;
-    box-shadow:0 8px 0 rgba(0,0,0,.32);
+    box-shadow:0 7px 0 rgba(0,0,0,.32);
     transition:transform .09s, box-shadow .09s;
     color:var(--paper);
   }
@@ -76,6 +93,14 @@
     font-size:clamp(38px,8vw,58px);
     border:3px solid rgba(0,0,0,.18);
   }
+  .gameCard .cover-img{width:100%;height:100%;object-fit:cover;display:block;}
+  .gameCard .classic-emoji{display:none;}
+  #launcher.classic-mode #cardPip .cover-img,
+  #launcher.classic-mode #cardKpop .cover-img,
+  #launcher.classic-mode #cardTotoro .cover-img{display:none;}
+  #launcher.classic-mode #cardPip .classic-emoji,
+  #launcher.classic-mode #cardKpop .classic-emoji,
+  #launcher.classic-mode #cardTotoro .classic-emoji{display:block;}
   .gameCard b{font-size:clamp(15px,3.6vw,20px);font-weight:800;text-align:center;line-height:1.15;}
   .gameCard small{font-size:clamp(10px,2.6vw,13px);font-weight:700;opacity:.85;text-align:center;}
   #cardPip .icon{background:linear-gradient(160deg,#CFF0F7,#8FDCEF);overflow:hidden;padding:0;}
@@ -115,14 +140,18 @@
 <div id="launcher">
   <h1>Pick a game!</h1>
   <div class="sub">Tap a card to play</div>
+  <div id="artToggle" role="group" aria-label="Artwork style">
+    <button type="button" class="artOpt active" data-art="v2" aria-pressed="true">✨ Illustrated</button>
+    <button type="button" class="artOpt" data-art="v1" aria-pressed="false">🎨 Classic (v1)</button>
+  </div>
   <div id="gameGrid">
     <button class="gameCard" id="cardPip" aria-label="Play Pip and the Stars">
-      <div class="icon"><img src="assets/pip/card-cover.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="icon"><img class="cover-img" src="assets/pip/card-cover.webp" alt=""><span class="classic-emoji" aria-hidden="true">🦄</span></div>
       <b>Pip and the Stars</b>
       <small>Collect stars &middot; choose your Pip</small>
     </button>
     <button class="gameCard" id="cardKpop" aria-label="Play Rooftop Hunters">
-      <div class="icon"><img src="assets/kpop/card-cover.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="icon"><img class="cover-img" src="assets/kpop/card-cover.webp" alt=""><span class="classic-emoji" aria-hidden="true">🎤</span></div>
       <b>Rooftop Hunters</b>
       <small>Collect notes &middot; poof demons</small>
     </button>
@@ -132,7 +161,7 @@
       <small>Auto-run rooftops &middot; double-jump &amp; blast</small>
     </button>
     <button class="gameCard" id="cardTotoro" aria-label="Play Totoro's Rainy Climb">
-      <div class="icon"><img src="assets/totoro/card-cover.webp" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
+      <div class="icon"><img class="cover-img" src="assets/totoro/card-cover.webp" alt=""><span class="classic-emoji" aria-hidden="true">🌧️</span></div>
       <b>Totoro's Rainy Climb</b>
       <small>Climb the tree &middot; gather acorns</small>
     </button>
@@ -405,6 +434,7 @@ function refreshPipCard(key){
   }
 }
 function loadArt(){
+  if(window.__TOYBOX_CLASSIC__) return;
   Object.keys(ART_PATHS).forEach(k => {
     const img = new Image();
     img.decoding = 'async';
@@ -977,6 +1007,7 @@ function refreshHunterCard(key){
   }
 }
 function loadArt(){
+  if(window.__TOYBOX_CLASSIC__) return;
   Object.keys(ART_PATHS).forEach(k => {
     const img = new Image();
     img.decoding = 'async';
@@ -1858,6 +1889,7 @@ function drawCoverBg(img,w,h){
   ctx.drawImage(img,dx,dy,dw,dh);
 }
 function loadArt(){
+  if(window.__TOYBOX_CLASSIC__) return;
   var ks=Object.keys(ART_PATHS);
   for(var i=0;i<ks.length;i++){
     (function(k){
@@ -8139,8 +8171,36 @@ const launcher = document.getElementById('launcher');
 const gameView = document.getElementById('gameView');
 const frame = document.getElementById('gameFrame');
 
+const ART_MODE_KEY = 'toybox_art_mode';
+const CLASSIC_CAPABLE = { pip: true, kpop: true, totoro: true };
+let artMode = 'v2';
+try {
+  const saved = localStorage.getItem(ART_MODE_KEY);
+  if (saved === 'v1' || saved === 'v2') artMode = saved;
+} catch (e) {}
+
+function applyArtMode(mode){
+  artMode = (mode === 'v1') ? 'v1' : 'v2';
+  launcher.classList.toggle('classic-mode', artMode === 'v1');
+  document.querySelectorAll('#artToggle .artOpt').forEach(btn => {
+    const active = btn.dataset.art === artMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+  try { localStorage.setItem(ART_MODE_KEY, artMode); } catch (e) {}
+}
+
+document.querySelectorAll('#artToggle .artOpt').forEach(btn => {
+  btn.addEventListener('click', () => applyArtMode(btn.dataset.art));
+});
+applyArtMode(artMode);
+
 function playGame(key){
-  frame.srcdoc = GAME_SRC[key];
+  const isClassic = artMode === 'v1' && CLASSIC_CAPABLE[key];
+  const html = GAME_SRC[key];
+  frame.srcdoc = isClassic
+    ? html.replace('<head>', '<head><script>window.__TOYBOX_CLASSIC__=true;<\/script>')
+    : html;
   launcher.classList.add('hide');
   gameView.classList.add('show');
 }
