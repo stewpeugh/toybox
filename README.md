@@ -10,7 +10,10 @@ service-worker.js       cache-first offline caching of "./", manifest, icons, an
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
+assets/pip/             illustrated WebP sprites, sky background, and launcher cover for Pip and the Stars
+assets/kpop/            illustrated WebP launcher cover and twilight Seoul rooftop background for Rooftop Hunters (reuses assets/kpop2/ sprites)
 assets/kpop2/           illustrated WebP sprites, backgrounds, and launcher cover for Rooftop Hunters Dash
+assets/totoro/          illustrated WebP sprites, rainy forest background, and launcher cover for Totoro's Rainy Climb
 assets/mermaid/         illustrated WebP sprites, backgrounds, and launcher cover for Mermaid Lagoon Leap
 audio/
   kpop-bgm.mp3          background music for Rooftop Hunters Dash
