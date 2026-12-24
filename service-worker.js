@@ -1,4 +1,4 @@
-const CACHE_NAME = "toy-chest-arcade-v8";
+const CACHE_NAME = "toy-chest-arcade-v9";
 const ASSETS = [
   "./",
   "./manifest.json",
@@ -7,6 +7,17 @@ const ASSETS = [
   "./icons/icon-maskable-512.png",
   "./audio/mermaid-bgm.mp3",
   "./audio/kpop-bgm.mp3",
+  "./assets/pip/card-cover.webp",
+  "./assets/pip/bg-sky.webp",
+  "./assets/pip/pip-classic.webp",
+  "./assets/pip/pip-unicorn.webp",
+  "./assets/pip/star.webp",
+  "./assets/kpop/card-cover.webp",
+  "./assets/kpop/bg-rooftops.webp",
+  "./assets/totoro/card-cover.webp",
+  "./assets/totoro/bg-forest.webp",
+  "./assets/totoro/totoro.webp",
+  "./assets/totoro/acorn.webp",
   "./assets/mermaid/card-cover.webp",
   "./assets/mermaid/coral-dolphin.webp",
   "./assets/mermaid/marina-narwhal.webp",

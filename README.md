@@ -10,7 +10,10 @@ service-worker.js       cache-first offline caching of "./", manifest, icons, an
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
+assets/pip/             illustrated WebP sprites, sky background, and launcher cover for Pip and the Stars
+assets/kpop/            illustrated WebP launcher cover and twilight Seoul rooftop background for Rooftop Hunters (reuses assets/kpop2/ sprites)
 assets/kpop2/           illustrated WebP sprites, backgrounds, and launcher cover for Rooftop Hunters Dash
+assets/totoro/          illustrated WebP sprites, rainy forest background, and launcher cover for Totoro's Rainy Climb
 assets/mermaid/         illustrated WebP sprites, backgrounds, and launcher cover for Mermaid Lagoon Leap
 audio/
   kpop-bgm.mp3          background music for Rooftop Hunters Dash
@@ -33,7 +36,7 @@ icons/
    - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
    - `mermaid` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
 
-`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]`; `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
+`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]` (injecting `window.__TOYBOX_CLASSIC__ = true` when the launcher's top **Illustrated / Classic (v1)** pill — persisted in `localStorage` as `toybox_art_mode` — is set to Classic for `pip`, `kpop`, or `totoro` so they render their original procedural canvas graphics with zero duplicated game code); `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
 
 Each game follows one pattern: `<canvas>` loop (`update()` + `draw()` via `requestAnimationFrame`), touch buttons (`#bLeft`/`#bRight`/`#bJump`) plus keyboard via a `bind(el, key)` helper, a character picker (`#pick`/`#cards`), a win `#banner`, and Web Audio beeps (`blip()`/`tone()`). No external assets are loaded. To edit a game, find its block in `GAME_SRC` (search e.g. `kpop:`).
 
