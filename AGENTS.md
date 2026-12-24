@@ -1,6 +1,6 @@
 # AGENTS.md — toybox
 
-Toy Chest Arcade: a toddler-friendly, offline PWA arcade. Plain static HTML/CSS/JS in one `index.html` (3 games inline), hosted on Cloudflare Workers Static Assets. No build system, deps, or test suite.
+Toy Chest Arcade: an offline PWA arcade. Plain static HTML/CSS/JS in `index.html` (5 games inline + illustrated WebP assets & MP3 audio), hosted on Cloudflare Workers Static Assets at `https://toybox.stewpeugh.com/`. No build system, deps, or test suite.
 
 Shared rules (privacy, git/PR, merge policy, task tracking): [secondbrain `templates/agents-common.md`](https://github.com/stewpeugh/secondbrain/blob/main/templates/agents-common.md). This file only adds repo-specific rules.
 
