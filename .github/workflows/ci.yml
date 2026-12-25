@@ -15,24 +15,17 @@ permissions:
   pull-requests: read
 
 jobs:
-  secrets:
-    name: Secret Scan (Gitleaks)
+  check:
+    name: Validate, Syntax, Assets & Secret Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  validate:
-    name: Validate Config & Cache Guard
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          fetch-depth: 0
+          node-version: "22"
 
       - name: Validate manifest.json
         run: jq empty manifest.json
@@ -45,13 +38,69 @@ jobs:
             JSON.parse(s);
           '
 
-      - name: Cache guard (index.html change requires CACHE_NAME bump)
+      - name: Syntax check service worker and inline GAME_SRC scripts
+        run: |
+          node --check service-worker.js
+          node -e '
+            const fs = require("fs"), vm = require("vm");
+            const html = fs.readFileSync("index.html", "utf8");
+            const topScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+            if (!topScripts.length) throw new Error("No <script> in index.html");
+            const stub = new Proxy(function () {}, {
+              get: (_, k) => (k === Symbol.toPrimitive ? () => "" : stub),
+              apply: () => stub
+            });
+            let gameSrc = null;
+            for (const [i, m] of topScripts.entries()) {
+              new vm.Script(m[1], { filename: `index.html#script-${i + 1}` });
+              if (m[1].includes("const GAME_SRC")) {
+                const ctx = vm.createContext({ document: stub, window: stub, navigator: {}, localStorage: stub, console });
+                gameSrc = vm.runInContext(`${m[1]}\n;GAME_SRC;`, ctx, { filename: `index.html#script-${i + 1}` });
+              }
+            }
+            const keys = Object.keys(gameSrc || {});
+            if (!keys.length) throw new Error("GAME_SRC empty");
+            for (const k of keys) {
+              const gs = [...gameSrc[k].matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+              if (!gs.length) throw new Error(`GAME_SRC.${k} missing <script>`);
+              gs.forEach((m, j) => new vm.Script(m[1], { filename: `GAME_SRC.${k}#script-${j + 1}` }));
+            }
+            console.log(`Validated ${topScripts.length} launcher script and ${keys.length} games: ${keys.join(", ")}`);
+          '
+
+      - name: Verify service-worker ASSETS exist and are unique
+        run: |
+          node -e '
+            const fs = require("fs");
+            const sw = fs.readFileSync("service-worker.js", "utf8");
+            const match = sw.match(/const\s+ASSETS\s*=\s*\[([\s\S]*?)\];/);
+            if (!match) { console.error("ASSETS array not found"); process.exit(1); }
+            const items = [...match[1].matchAll(/"([^"]+)"/g)].map(m => m[1]);
+            const seen = new Set();
+            let bad = 0;
+            for (const p of items) {
+              if (seen.has(p)) { console.error("Duplicate asset:", p); bad++; }
+              seen.add(p);
+              const disk = p === "./" ? "index.html" : p.replace(/^\.\//, "");
+              if (!fs.existsSync(disk)) { console.error("Missing asset:", p); bad++; }
+            }
+            if (bad > 0) process.exit(1);
+            console.log(`Verified ${items.length} unique precached assets.`);
+          '
+
+      - name: Cache guard (app asset change requires CACHE_NAME bump)
         if: github.event_name == 'pull_request'
         run: |
           base="origin/${{ github.base_ref }}"
-          if git diff --name-only "$base...HEAD" | grep -qx 'index.html'; then
+          changed=$(git diff --name-only "$base...HEAD" | grep -E '^(index\.html|manifest\.json|assets/|audio/|icons/)' || true)
+          if [ -n "$changed" ]; then
             if ! git diff "$base...HEAD" -- service-worker.js | grep -Eq '^[+-].*CACHE_NAME'; then
-              echo "::error::index.html changed but CACHE_NAME in service-worker.js was not bumped"
+              echo "::error::App files changed but CACHE_NAME in service-worker.js was not bumped"
               exit 1
             fi
           fi
+
+      - name: Secret Scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

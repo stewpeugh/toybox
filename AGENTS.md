@@ -17,7 +17,7 @@ jq empty manifest.json && node -e 'JSON.parse(require("fs").readFileSync("wrangl
 
 ## Repo Rules
 
-- **Bump `CACHE_NAME` in `service-worker.js` whenever `index.html` changes**, or installed tablets serve the stale version forever (CI enforces this on PRs).
+- **Bump `CACHE_NAME` in `service-worker.js` whenever `index.html`, `manifest.json`, `assets/`, `audio/`, or `icons/` change**, or installed tablets serve the stale version forever (CI enforces this on PRs).
 - Games must stay self-contained: no network assets, and `goHome()` must stop the game loop and audio.
 - Pushes to `main` deploy automatically (Workers Builds), so never push directly; PRs only.
 - `.assetsignore` keeps repo docs (`README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `wrangler.jsonc`, `.github`) out of the public site; keep `.well-known/assetlinks.json` public.
