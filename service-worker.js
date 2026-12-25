@@ -1,6 +1,11 @@
-const CACHE_NAME = "toy-chest-arcade-v9";
+const CACHE_NAME = "toy-chest-arcade-v10";
 const ASSETS = [
   "./",
+  "./games/pip.html",
+  "./games/kpop.html",
+  "./games/kpop2.html",
+  "./games/totoro.html",
+  "./games/mermaid.html",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
