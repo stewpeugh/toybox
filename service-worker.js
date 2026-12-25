@@ -1,4 +1,4 @@
-const CACHE_NAME = "toy-chest-arcade-v10";
+const CACHE_NAME = "toy-chest-arcade-v11";
 const ASSETS = [
   "./",
   "./games/pip.html",
@@ -43,9 +43,30 @@ const ASSETS = [
   "./assets/kpop2/bg-honmoon.webp"
 ];
 
+function cleanRedirectedResponse(response) {
+  if (!response || !response.redirected) return Promise.resolve(response);
+  return response.blob().then(
+    (body) =>
+      new Response(body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: response.headers,
+      })
+  );
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS.map((url) =>
+          fetch(url, { cache: "reload" }).then((res) => {
+            if (!res.ok) throw new Error(`Failed to precache ${url}: ${res.status}`);
+            return cleanRedirectedResponse(res).then((clean) => cache.put(url, clean));
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -70,16 +91,19 @@ self.addEventListener("fetch", (event) => {
   if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
+      if (cached) return cleanRedirectedResponse(cached);
       return fetch(event.request).then((response) => {
         if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return cleanRedirectedResponse(response).then((clean) => {
+            const copy = clean.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+            return clean;
+          });
         }
         return response;
       }).catch(() => {
         if (event.request.mode === "navigate") {
-          return caches.match("./");
+          return caches.match("./").then(cleanRedirectedResponse);
         }
         return Response.error();
       });
