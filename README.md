@@ -4,9 +4,15 @@ A toddler-friendly browser arcade — self-contained, works offline, installable
 
 ## Structure
 ```
-index.html              the whole arcade (all 5 games are inline, no external deps)
+index.html              launcher shell (loads standalone games/*.html into #gameFrame, no external deps)
+games/                  5 standalone game HTML documents (precached for offline play)
+  pip.html              Pip and the Stars (platformer, Illustrated + Classic v1)
+  kpop.html             Rooftop Hunters (platformer, Illustrated + Classic v1)
+  kpop2.html            Rooftop Hunters Dash (auto-run side-scroller)
+  totoro.html           Totoro's Rainy Climb (climbing game, Illustrated + Classic v1)
+  mermaid.html          Mermaid Lagoon Leap (one-tap ocean runner)
 manifest.json           PWA metadata (name, icons, standalone display)
-service-worker.js       cache-first offline caching of "./", manifest, icons, and audio for offline play (precaches "./")
+service-worker.js       cache-first offline caching of "./", games/*.html, manifest, icons, assets, and audio
 wrangler.jsonc          Cloudflare Workers Static Assets config
 .assetsignore           excludes repo docs/config from public static assets
 _headers                security and cache headers for Cloudflare Workers
@@ -27,18 +33,18 @@ icons/
 ```
 
 ## Architecture
-`index.html` has two layers:
-1. **Launcher shell** (top-level `<style>`/`<script>`): `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardKpop2`, `#cardTotoro`, `#cardMermaid`) and `#gameView` containing one `<iframe id="gameFrame">`.
-2. **Games** as raw HTML strings in the `GAME_SRC` object (`pip`, `kpop`, `kpop2`, `totoro`, `mermaid`, near the bottom of the file). Each is a complete standalone HTML document:
-   - `pip` — "Pip and the Stars" (platformer, collect stars, switchable character)
-   - `kpop` — "Rooftop Hunters" (platformer, collect notes, switchable character)
-   - `kpop2` — "Rooftop Hunters Dash" (auto-run side-scroller with illustrated Seoul rooftops, double-jump, and Sparkle Blast)
-   - `totoro` — "Totoro's Rainy Climb" (climbing game with music)
-   - `mermaid` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
+`index.html` and `games/` split the arcade into two layers:
+1. **Launcher shell (`index.html`)**: `#launcher` with game cards (`#cardPip`, `#cardKpop`, `#cardKpop2`, `#cardTotoro`, `#cardMermaid`) and `#gameView` containing one `<iframe id="gameFrame">`.
+2. **Games (`games/*.html`)**: 5 standalone HTML documents referenced via `GAME_FILES` (`pip`, `kpop`, `kpop2`, `totoro`, `mermaid`), each carrying `<base href="../">` so root-relative `assets/` and `audio/` paths resolve identically when loaded inside `#gameFrame` or opened directly:
+   - `games/pip.html` — "Pip and the Stars" (platformer, collect stars, switchable character)
+   - `games/kpop.html` — "Rooftop Hunters" (platformer, collect notes, switchable character)
+   - `games/kpop2.html` — "Rooftop Hunters Dash" (auto-run side-scroller with illustrated Seoul rooftops, double-jump, and Sparkle Blast)
+   - `games/totoro.html` — "Totoro's Rainy Climb" (climbing game with music)
+   - `games/mermaid.html` — "Mermaid Lagoon Leap" (one-tap ocean runner with dolphin/narwhal/turtle friends and MP3 music)
 
-`playGame(key)` sets `frame.srcdoc = GAME_SRC[key]` (injecting `window.__TOYBOX_CLASSIC__ = true` when the launcher's top **Illustrated / Classic (v1)** pill — persisted in `localStorage` as `toybox_art_mode` — is set to Classic for `pip`, `kpop`, or `totoro` so they render their original procedural canvas graphics with zero duplicated game code); `goHome()` clears `srcdoc` and sets `frame.src = 'about:blank'` so the game's `requestAnimationFrame` loop and Web Audio context actually stop (hiding the iframe is not enough).
+`playGame(key)` sets `window.__TOYBOX_CLASSIC__` when the launcher's top **Illustrated / Classic (v1)** pill (`localStorage` key `toybox_art_mode`) is set to Classic for `pip`, `kpop`, or `totoro`, then loads `frame.src = GAME_FILES[key]` (no query string, so offline `service-worker.js` cache lookups match cleanly). Each game's `<head>` bridge reads `window.parent.__TOYBOX_CLASSIC__` (or `?classic=1` when opened directly) so both versions share one file with zero duplication. `goHome()` resets `window.__TOYBOX_CLASSIC__`, clears `srcdoc`, and sets `frame.src = 'about:blank'` so `requestAnimationFrame` loops and Web Audio contexts stop.
 
-Each game follows one pattern: `<canvas>` loop (`update()` + `draw()` via `requestAnimationFrame`), touch buttons (`#bLeft`/`#bRight`/`#bJump`) plus keyboard via a `bind(el, key)` helper, a character picker (`#pick`/`#cards`), a win `#banner`, and Web Audio beeps (`blip()`/`tone()`). No external assets are loaded. To edit a game, find its block in `GAME_SRC` (search e.g. `kpop:`).
+Each game follows one pattern: `<canvas>` loop (`update()` + `draw()` via `requestAnimationFrame`), touch buttons (`#bLeft`/`#bRight`/`#bJump`) plus keyboard via a `bind(el, key)` helper, a character picker (`#pick`/`#cards`), a win `#banner`, and Web Audio beeps (`blip()`/`tone()`). No external assets are loaded. To edit a game, open only `games/<key>.html`.
 
 ## Testing changes
 No build, lint, or test suite. Serve the directory (`python3 -m http.server`; service workers need `http(s)://`, not `file://`), exercise the launcher and each game, and check DevTools → Application for service worker registration and offline reload.
@@ -64,6 +70,4 @@ Hosted on **Cloudflare Workers with Static Assets** via **Workers Builds** (GitH
    Sources" first).
 
 ## Updating the game later
-Edit `index.html`, bump `CACHE_NAME` in `service-worker.js` (e.g. `v4`), and push to `main`
-so Workers Builds redeploys and the tablet fetches the new version instead of serving the
-old cached one forever.
+Edit `games/<key>.html` (or `index.html` for launcher changes), bump `CACHE_NAME` in `service-worker.js` (e.g. `v11`), and push via PR to `main` so Workers Builds redeploys and the tablet fetches the new version instead of serving the old cached one forever.
